@@ -402,8 +402,15 @@ let browser;
     assert.equal((await state()).traceSamples, 0);
     const eye = (await state()).eye;
     await page.keyboard.down('w');
-    await page.waitForTimeout(450);
-    await page.keyboard.up('w');
+    try {
+      // Software rendering can take longer than a short key press to draw the next frame.
+      await page.waitForFunction(
+        (start) => Lab701.scene.eye.some((value, axis) => value !== start[axis]),
+        eye
+      );
+    } finally {
+      await page.keyboard.up('w');
+    }
     assert.notDeepEqual((await state()).eye, eye);
     await page.setViewportSize({ width: 1280, height: 720 });
     await press('1');
