@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.html text eol=lf
+/701-Lab.html -diff linguist-generated=true
+*.uasset binary
+*.umap binary
+*.ubulk binary
+*.uexp binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.gif binary
+*.gz binary
+web/vendor/** linguist-vendored=true
+web/assets/** linguist-generated=true

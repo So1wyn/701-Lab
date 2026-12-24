@@ -1,0 +1,26 @@
+name: Check 701 laboratory
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Check offline build and package inputs
+        run: python scripts/release.py --check
+      - run: npm ci --ignore-scripts
+      - name: Open, edit and re-export with offline Edge
+        run: npm test

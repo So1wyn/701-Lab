@@ -1,0 +1,36 @@
+# Local previews, downloads, editor settings and build products
+/.qa/
+/node_modules/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vs/
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+*.sln
+*.suo
+*.VC.db
+*.code-workspace
+
+# Unreal automatically generates these, including personal layouts in Saved.
+/ue5/Binaries/
+/ue5/Build/
+/ue5/DerivedDataCache/
+/ue5/Intermediate/
+/ue5/Saved/
+/ue5/Tools/
+/ue5/Content/Developers/
+/ue5/Content/Collections/
+/ue5/Config/DefaultEditorPerProjectUserSettings.ini
+/ue5/Config/User*.ini
+*.opensdf
+*.sdf

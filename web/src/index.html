@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <title>701 实验室 · 交互漫游 · 分享版</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="701 实验室三维场景"></canvas
+    ><canvas id="guide" aria-hidden="true"></canvas>
+    <div id="hud">
+      <header id="top">
+        <div class="glass logo"><i class="emblem"></i><strong>701</strong><span>实验室</span></div>
+        <div class="glass bar" id="tools">
+          <button id="design"><i data-i="edit"></i>装修<kbd>B</kbd></button>
+          <button id="storageBtn"><i data-i="cabinet"></i>储物区<kbd>M</kbd></button>
+          <button id="stashBtn" aria-controls="inventory" aria-expanded="false" title="展开收纳栏 (I)">
+            <i data-i="box"></i><span id="stashLabel">收纳</span><span id="badge"></span><kbd>I</kbd>
+          </button>
+          <button id="save"><i data-i="star"></i>布局库<kbd>K</kbd></button>
+        </div>
+        <div class="glass bar" id="toolbar">
+          <button id="undo" title="撤销 Ctrl+Z">
+            <i data-i="undo"></i><span class="wide">撤销</span>
+          </button>
+          <button id="redo" title="重做 Ctrl+Y">
+            <i data-i="redo"></i><span class="wide">重做</span>
+          </button>
+          <b class="sep"></b><button id="saveHere">保存 <span class="wide">F5</span></button
+          ><button id="recall">读取 <span class="wide">F9</span></button>
+          <button id="factory">初始布局</button><b class="sep"></b>
+          <button id="trace" title="静帧屏幕空间光追">光追 P</button>
+          <button id="help" title="帮助与画质 F1">帮助</button
+          ><button id="hide" title="隐藏界面 H">隐藏</button>
+          <button id="full" title="全屏 F"><i data-i="full"></i></button>
+        </div>
+      </header>
+      <button id="avoid" class="glass" hidden>避让关闭　V</button>
+      <div id="stick" aria-label="移动视角"><i></i></div>
+      <div id="dock">
+        <div id="tips" class="glass">
+          <span class="desktop"
+            ><kbd>左键</kbd>拖动 <kbd>右键</kbd>环视 <kbd>WASD</kbd>移动 <kbd>Q / E</kbd>升降
+            <kbd>T</kbd>收起 <kbd>I</kbd>取回</span
+          ><span class="touch">滑动环视或移动物件 · 双指缩放</span>
+        </div>
+        <div class="glass bar selected" id="actions" hidden>
+          <span id="actIcon"></span>
+          <div id="selDetail"><strong id="selName"></strong><span id="selNote"></span></div>
+          <button id="pack">收起 T</button><button id="eject">移出</button><button id="edit">编辑</button
+          ><button id="stand">选支架</button> <button id="leftTurn">左旋</button
+          ><span id="rotValue"></span><button id="rightTurn">右旋</button>
+          <button id="focus">定位</button><button id="reset">复位</button
+          ><button data-close>取消</button>
+        </div>
+        <div class="glass bar selected" id="rigControls" hidden>
+          <div>
+            <strong id="rigName"></strong>
+            <div class="row"><small>Shift 升降</small><button id="packRig">收起 T</button></div>
+          </div>
+          <label
+            >沿轨移动　← →<output id="distOut"></output
+            ><input type="range" id="dist" min="0" max="11" step=".001"
+          /></label>
+          <label
+            >升降　↑ ↓<output id="liftOut"></output
+            ><input type="range" id="lift" min="-44" max="34" step=".1"
+          /></label>
+          <div>
+            <button id="line">轨迹</button><button id="follow">跟随</button><br /><button id="zero">
+              复位</button
+            ><button data-close>取消</button>
+          </div>
+        </div>
+        <div id="camera" class="glass bar">
+          <nav id="nav"></nav>
+          <b class="sep"></b> <button id="inner"><i data-i="track"></i>内轨</button
+          ><button id="outer"><i data-i="track"></i>外轨</button>
+          <button id="browse" title="搜索所有物件">
+            <i data-i="list"></i><span class="wide">对象</span>
+          </button>
+        </div>
+      </div>
+      <section class="panel glass left" id="list" hidden>
+        <h2>场景对象<button data-dismiss>关闭</button></h2>
+        <input
+          type="search"
+          id="search"
+          aria-label="搜索场景对象"
+          placeholder="搜索桌椅、电脑、机械臂…"
+          autocomplete="off"
+        />
+        <div id="items"></div>
+      </section>
+      <section class="panel glass left" id="storage" hidden>
+        <h2><i data-i="cabinet"></i>储物区物件<button data-dismiss>关闭</button></h2>
+        <div id="storageBody"></div>
+      </section>
+      <section class="panel glass left" id="inventory" hidden>
+        <h2>
+          <i data-i="box"></i>临时收纳 <small>T 连续收起 · I 展开或隐藏</small
+          ><button id="foldInventory" title="隐藏收纳栏 (I)">隐藏</button>
+        </h2>
+        <div id="invBody"></div>
+      </section>
+      <section class="panel glass" id="decor" hidden>
+        <h2>
+          实验沙盘 <output id="area"></output><button id="locateTray">定位</button
+          ><button data-dismiss>关闭</button>
+        </h2>
+        <div id="noTray">
+          <p id="hintTray"></p>
+          <button id="addTray" class="primary"></button>
+        </div>
+        <div id="trayForm">
+          <div class="tabs" id="presets"></div>
+          <div id="measure"></div>
+          <div class="row planHead">
+            俯视轮廓<button id="snap">5 cm 吸附</button><button id="delPt">删点</button
+            ><button id="zoomPlan">放大</button>
+          </div>
+          <div id="planWrap">
+            <div id="planHeader">
+              轮廓编辑 <span id="planDetail"></span><button class="primary" id="finishPlan">完成</button>
+            </div>
+            <svg id="plan" aria-label="沙盘轮廓编辑器"></svg>
+          </div>
+          <p id="planNote"></p>
+        </div>
+        <div class="row decorEnd">
+          <button id="finish"></button><button id="clearance"></button
+          ><button id="removeTray">移除沙盘</button>
+        </div>
+      </section>
+      <section class="panel glass" id="savePanel" hidden>
+        <h2><i data-i="star"></i>布局库 <small>收藏与分享</small><button data-dismiss>关闭</button></h2>
+        <div id="which" class="row"></div>
+        <div class="row summary">
+          <svg id="map" viewBox="0 0 870 540" aria-label="布局俯视图"></svg>
+          <div id="summary"></div>
+        </div>
+        <div class="tabs" id="share">
+          <button id="favorite" class="primary"><i data-i="star"></i>收藏当前</button>
+          <button id="exportPos"><i data-i="upload"></i>导出当前</button>
+          <button id="importPos"><i data-i="download"></i>导入文件</button>
+        </div>
+        <div class="row sub">
+          <strong id="favoritesTitle"></strong><button id="refresh">刷新</button
+          ><button id="exportWeb"><i data-i="download"></i>导出单文件 HTML</button>
+        </div>
+        <input type="file" accept=".json,application/json" id="file" hidden />
+        <div id="favorites"></div>
+        <div id="pages"></div>
+        <div class="row foot">
+          <button id="restart">恢复打开时布局</button><small>浏览器本地收藏 · 建议导出备份</small>
+        </div>
+      </section>
+      <section class="panel glass" id="helpPanel" hidden>
+        <h2>
+          操作与画质<button class="icon" data-dismiss title="关闭"><i data-i="close"></i></button>
+        </h2>
+        <dl>
+          <dt>观察</dt>
+          <dd>拖空白处或按住右键转向，滚轮缩放。数字键 1–6 切换视角。</dd>
+          <dt>漫游</dt>
+          <dd>W A S D 移动，Q 降低，E 升高。按住 Shift 加速，双击地板走近。</dd>
+          <dt>摆放</dt>
+          <dd>拖动单件，选中后可用方向键微调。桌面设备会跟随桌子，拖到其他桌面可换桌。</dd>
+          <dt>旋转</dt>
+          <dd>选中后滚轮旋转，Shift 加滚轮精调，Ctrl 加滚轮缩放视角。Esc 取消选中。</dd>
+          <dt>机械臂</dt>
+          <dd>沿轨拖动，按住 Shift 上下拖动或滚轮升降。也可用方向键或下方滑条。</dd>
+          <dt>快捷键</dt>
+          <dd>
+            M 储物区，B 装修，I 收纳，T 收起，K 布局库，H 隐藏界面，F 全屏。Ctrl+Z 撤销，Ctrl+Y 重做。
+          </dd>
+          <dt>布局</dt>
+          <dd>F5 快存，F9 读取。按 K 可收藏、分享 JSON、导出包含当前方案的单文件 HTML。</dd>
+          <dt>设备</dt>
+          <dd>空格切换内外轨，G 跟随，L 显示轨迹，Tab 切换物件。R 复位，Ctrl + R 恢复初始布局。</dd>
+          <dt>画面</dt>
+          <dd>P 切换静帧屏幕空间光追，移动时自动恢复实时渲染。V 切换摆放避让。</dd>
+        </dl>
+        <hr />
+        <div class="option">
+          画质
+          <div id="qualities">
+            <button data-q="low">流畅</button><button data-q="auto">均衡</button
+            ><button data-q="high">精细</button>
+          </div>
+        </div>
+        <label class="option">移动时检测物件碰撞<input id="hit" type="checkbox" checked /></label>
+        <label class="option">显示操作提示<input id="tipsEnabled" type="checkbox" checked /></label>
+        <p>显卡负载较高时可选择流畅模式。碰撞检测按物件的近似外形计算，密集工位可临时关闭。</p>
+        <details id="terms">
+          <summary>仅限非商业用途　·　查看许可与源码说明</summary>
+          <p>
+            网页源码、三维数据和贴图都在本文件中。可在文本编辑器中打开文件，搜索 “// web/src/”
+            查看各模块。分享版已改用程序材质，保留房间结构和设备布局。转发前请确认空间信息可以分享。
+          </p>
+          <pre><!-- TERMS --></pre>
+          <p>Three.js r160</p>
+          <pre lang="en"><!-- THIRD-PARTY --></pre>
+        </details>
+      </section>
+
+      <div id="hover" hidden></div>
+    </div>
+    <dialog id="naming" class="glass">
+      <form id="nameForm">
+        <h2 id="nameTitle">收藏当前布局</h2>
+        <input id="title" maxlength="24" autocomplete="off" required aria-label="方案名" />
+        <p>名称最多 24 个字符，同名方案会分别保留。</p>
+        <div class="row">
+          <button type="button" id="cancelName">取消</button
+          ><button class="primary" type="submit">保存收藏</button>
+        </div>
+      </form>
+    </dialog>
+    <button id="showUI" class="glass" title="恢复界面  H" hidden><i data-i="eye"></i></button>
+    <div class="glass" id="toast" role="status" hidden></div>
+    <div id="loading">
+      <div>
+        <div class="logo"><i class="emblem"></i><strong>701</strong> 实验室</div>
+        <div id="progress"><b></b></div>
+        <div id="status">正在载入本地三维场景</div>
+        <noscript>请使用启用了 JavaScript 和硬件加速的现代浏览器打开此文件。</noscript>
+      </div>
+    </div>
+    <!-- prettier-ignore -->
+    <script id="seed" type="application/json">null</script>
+    <!-- BUNDLE -->
+  </body>
+</html>

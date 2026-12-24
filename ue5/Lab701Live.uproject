@@ -1,0 +1,36 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Architecture",
+  "Description": "701 Laboratory | Interactive",
+  "Plugins": [
+    {"Name": "ProceduralMeshComponent", "Enabled": true},
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "MovieRenderPipeline",
+      "Enabled": true
+    },
+    {
+      "Name": "SequencerScripting",
+      "Enabled": true
+    },
+    {
+      "Name": "OpenImageDenoise",
+      "Enabled": true
+    }
+  ],
+  "Modules": [
+    {
+      "Name": "Lab701Live",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
